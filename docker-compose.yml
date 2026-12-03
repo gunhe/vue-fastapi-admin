@@ -22,7 +22,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
-      - "9999:9999"
+      - "9099:9099"
     cpus: "1.0"
     mem_limit: 1g
     memswap_limit: 1g

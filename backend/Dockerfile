@@ -11,6 +11,6 @@ ADD . .
 RUN pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 ENV LANG=zh_CN.UTF-8
-EXPOSE 9999
+EXPOSE 9099
 
 ENTRYPOINT [ "sh", "entrypoint.sh" ]

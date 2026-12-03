@@ -1,0 +1,25 @@
+# ============================================================
+# 车牌检测 / 身份证 OCR 依赖清单
+# 安装: pip install -r requirements.txt
+# 车牌与身份证识别统一使用 PaddleOCR 3.x API。
+# ============================================================
+-i https://download.pytorch.org/whl/cpu
+
+
+-i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# ---------- Web 接口 / 文件上传 ----------
+python-multipart
+
+# ---------- 车牌目标检测 ----------
+# torch / torchvision 由 ultralytics 声明并自动安装；GPU 版需按 PyTorch 官方指引安装。
+ultralytics==8.4.215
+
+# ---------- OCR 引擎（3.x API） ----------
+# CPU 版；GPU 环境应替换为适配 CUDA 的 paddlepaddle-gpu，不要同时安装两者。
+paddlepaddle==3.2.0
+paddleocr==3.7.0
+
+# ---------- 图像处理 ----------
+# 与 PaddleX 3.7.x 的 OCR 依赖保持一致。
+opencv-contrib-python==4.10.0.84

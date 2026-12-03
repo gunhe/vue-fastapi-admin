@@ -20,6 +20,13 @@ except ImportError:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_data()
+
+    from .api.plate_recognition.tool import init_model
+    plate_recognition = init_model()
+    app.state.plate_recognition = plate_recognition
+    from .api.plate_recognition.tools import build_ocr
+    app.state.ocr = build_ocr()
+
     yield
     await Tortoise.close_connections()
 

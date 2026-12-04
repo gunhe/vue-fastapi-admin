@@ -3,9 +3,6 @@
 # 安装: pip install -r requirements.txt
 # 车牌与身份证识别统一使用 PaddleOCR 3.x API。
 # ============================================================
--i https://download.pytorch.org/whl/cpu
-
-
 -i https://pypi.tuna.tsinghua.edu.cn/simple
 
 # ---------- Web 接口 / 文件上传 ----------

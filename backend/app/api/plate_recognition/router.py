@@ -1,7 +1,5 @@
-import os
 import pathlib
 import shutil
-import time
 from fastapi import (
     APIRouter,
     File,
@@ -11,13 +9,15 @@ from fastapi import (
 )
 
 
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse
+from .ocr_engine_paddle import recognize
 from .tool import process_image, recognize_plates
 
 plate_router = APIRouter(prefix="/plate", tags=["plate"])
 
-UPLOAD_DIR=project_path = pathlib.Path(__file__).parent.parent / "uploads"
-
+UPLOAD_DIR= pathlib.Path(__file__).parent.parent / "uploads"
+# 自动创建（父目录不存在也建，已存在不报错）
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 @plate_router.get("/downloadfile/{filename}", response_class=FileResponse)
 async def download_file(filename: str):
@@ -32,6 +32,7 @@ async def download_file(filename: str):
 @plate_router.post("/v1/recognition")
 async def plate_recognition(request: Request,file: UploadFile = File(...)):
     """上传车牌号并进行识别对应的位置"""
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     destination = UPLOAD_DIR / file.filename
     with destination.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
@@ -43,6 +44,7 @@ async def plate_recognition(request: Request,file: UploadFile = File(...)):
 @plate_router.post("/v2/recognition")
 async def plate_recognition(request: Request,file: UploadFile = File(...)):
     """上传车牌号并进行识别并返回车牌号的文本"""
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
     destination = UPLOAD_DIR / file.filename
     with destination.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
@@ -55,3 +57,13 @@ async def plate_recognition(request: Request,file: UploadFile = File(...)):
         process_image_result["detection_result"]["boxes"],
     )
     return {"filename": file.filename, "image_result": process_image_result}
+
+
+@plate_router.post("/v1/ocr")
+def plate_ocr(request: Request, file: UploadFile = File(...)):
+    """识别上传图片的全部文字，返回文本、置信度和文字框。"""
+    try:
+        recognition_result = recognize(file.file.read(), ocr=request.app.state.ocr)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"filename": file.filename, "image_result": {"recognition_result": recognition_result}}

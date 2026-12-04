@@ -1,16 +1,20 @@
-from passlib import pwd
-from passlib.context import CryptContext
+"""密码哈希工具（pwdlib + argon2）"""
+import secrets
+import string
 
-pwd_context = CryptContext(schemes=["argon2"], deprecated="auto")
+from pwdlib import PasswordHash
+
+password_hash = PasswordHash.recommended()
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    return password_hash.verify(plain_password, hashed_password)
 
 
 def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
+    return password_hash.hash(password)
 
 
-def generate_password() -> str:
-    return pwd.genword()
+def generate_password(length: int = 12) -> str:
+    alphabet = string.ascii_letters + string.digits
+    return "".join(secrets.choice(alphabet) for _ in range(length))

@@ -1,3 +1,5 @@
+import paddle
+from paddleocr import PaddleOCR
 
 # 外扩
 def warapper(W, H, x1, x2, y1, y2):
@@ -27,8 +29,7 @@ def is_valid(text: str) -> bool:
 
 
 def build_ocr():
-    import paddle
-    from paddleocr import PaddleOCR
+
 
     try:
         if not paddle.is_compiled_with_cuda() or paddle.device.cuda.device_count() == 0:

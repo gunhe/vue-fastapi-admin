@@ -39,15 +39,16 @@ def make_middlewares():
             allow_headers=settings.CORS_ALLOW_HEADERS,
         ),
         Middleware(BackGroundTaskMiddleware),
-        Middleware(
-            HttpAuditLogMiddleware,
-            methods=["GET", "POST", "PUT", "DELETE"],
-            exclude_paths=[
-                "/api/v1/base/access_token",
-                "/docs",
-                "/openapi.json",
-            ],
-        ),
+        # Middleware(
+        #     HttpAuditLogMiddleware,
+        #     methods=["GET", "POST", "PUT", "DELETE"],
+        #     exclude_paths=[
+        #         "/api/v100/base/access_token",
+        #         "/api/v101/plate/**",
+        #         "/docs",
+        #         "/openapi.json",
+        #     ],
+        # ),
     ]
     return middleware
 

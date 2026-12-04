@@ -4,7 +4,7 @@ import math
 
 import cv2
 from ultralytics import YOLO
-from plate_recognition.tools import is_valid, normalize
+from .tools import is_valid, normalize
 # import torch
 
 
@@ -98,9 +98,7 @@ def process_image(model, image_path):
             "boxes": boxes,
             "confidences": confidences,
             "count": len(boxes),
-            "path": (
-                "http://192.168.0.93:8003/api/plate/downloadfile/"
-                f"{save_path.name}"
-            ),
+            "path": f"http://192.168.0.93:9099/api/v100/plate/downloadfile/{save_path.name}"
+            
         }
     }

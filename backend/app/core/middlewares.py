@@ -9,6 +9,9 @@ from fastapi.routing import APIRoute
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.types import ASGIApp, Receive, Scope, Send
+import logging
+
+logger = logging.getLogger(__name__)
 
 from app.core.dependency import AuthControl
 from app.models.admin import AuditLog, User
@@ -54,30 +57,25 @@ class HttpAuditLogMiddleware(BaseHTTPMiddleware):
         self.audit_log_paths = ["/api/v1/auditlog/list"]
         self.max_body_size = 1024 * 1024  # 1MB 响应体大小限制
 
-    async def get_request_args(self, request: Request) -> dict:
-        args = {}
-        # 获取查询参数
-        for key, value in request.query_params.items():
-            args[key] = value
+    
+    async def get_request_args(self, request) -> dict:
+        """只解析 JSON；其他类型（尤其文件上传）不要碰 body。"""
+        args: dict = dict(request.query_params)
 
-        # 获取请求体
-        if request.method in ["POST", "PUT", "PATCH"]:
+        # 路径参数
+        if "path_params" in request.scope:
+            args.update(request.scope["path_params"])
+
+        content_type = (request.headers.get("content-type") or "").lower()
+
+        if "application/json" in content_type:
             try:
                 body = await request.json()
-                args.update(body)
-            except json.JSONDecodeError:
-                try:
-                    body = await request.form()
-                    # args.update(body)
-                    for k, v in body.items():
-                        if hasattr(v, "filename"):  # 文件上传行为
-                            args[k] = v.filename
-                        elif isinstance(v, list) and v and hasattr(v[0], "filename"):
-                            args[k] = [file.filename for file in v]
-                        else:
-                            args[k] = v
-                except Exception:
-                    pass
+                if isinstance(body, dict):
+                    args.update(body)
+            except (json.JSONDecodeError, UnicodeDecodeError) as e:
+                # 非法 JSON 不要让它变成 500，记日志即可
+                logger.warning("请求体不是合法 JSON，已忽略: %s", e)
 
         return args
 

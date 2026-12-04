@@ -1,0 +1,4 @@
+# ---------- OCR 引擎（3.x API） ----------
+# CPU 版；GPU 环境应替换为适配 CUDA 的 paddlepaddle-gpu，不要同时安装两者。
+paddlepaddle==3.2.0
+paddleocr==3.7.0

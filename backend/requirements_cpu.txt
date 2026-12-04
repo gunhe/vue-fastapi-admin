@@ -1,0 +1,9 @@
+# --index-url https://download.pytorch.org/whl/cpu
+# --extra-index-url https://pypi.tuna.tsinghua.edu.cn/simple
+
+--index-url https://pypi.tuna.tsinghua.edu.cn/simple
+--find-links https://mirrors.aliyun.com/pytorch-wheels/cpu/
+--find-links https://mirrors.ustc.edu.cn/pytorch-wheels/cpu/
+
+torch==2.5.1+cpu
+torchvision==0.20.1+cpu
